@@ -1,13 +1,53 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Volume2, VolumeX } from 'lucide-react';
 import { ASSETS, STORE_INFO } from '../data/storeData';
+import { ArrowRight, Volume2, VolumeX } from 'lucide-react';
 import { ParticleCanvas } from './ParticleCanvas';
-import { AutoPlayVideo, ResilientImage } from './ResilientMedia';
+import { ResilientImage } from './ResilientMedia';
 
 interface HeroSectionProps {
   heroLit: boolean;
   onToggleLit: () => void;
 }
+
+interface ReelSegment {
+  src: string;
+  poster: string;
+  start: number;
+  end: number;
+  label: string;
+}
+
+// Clean, text-free segments combining half of each of the 4 requested store videos
+const HERO_REEL_SEGMENTS: ReelSegment[] = [
+  {
+    src: ASSETS.videos.wallHangingsReel,
+    poster: ASSETS.photos.heroInterior,
+    start: 0.2,
+    end: 5.4,
+    label: 'Ornate gilt mirrors, Roman clock, and brass candle wall sconce',
+  },
+  {
+    src: ASSETS.videos.freshRacksReel,
+    poster: ASSETS.photos.glassBirdsShelf,
+    start: 8.4,
+    end: 16.8,
+    label: 'Glass hurricanes, sculpted vases, blown glass birds, and candlesticks',
+  },
+  {
+    src: ASSETS.videos.festiveItemsReel,
+    poster: ASSETS.photos.brassAndLamps,
+    start: 2.6,
+    end: 5.4,
+    label: 'Antique brass hanging lantern, copper vessel, and olive cabinetry',
+  },
+  {
+    src: ASSETS.videos.founderStory,
+    poster: ASSETS.photos.wideAutumnInterior,
+    start: 89.6,
+    end: 95.8,
+    label: 'Deepika styling porcelain figures and floral arrangements in-store',
+  },
+];
 
 function playWarmBrassChime() {
   try {
@@ -35,6 +75,224 @@ function playWarmBrassChime() {
   } catch {
     // Ignore audio context errors on restricted browsers
   }
+}
+
+function HeroVideoReel({ heroLit }: { heroLit: boolean }) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const videoARef = useRef<HTMLVideoElement | null>(null);
+  const videoBRef = useRef<HTMLVideoElement | null>(null);
+
+  const [activeSlot, setActiveSlot] = useState<0 | 1>(0);
+  const [slotSegmentIndex, setSlotSegmentIndex] = useState<[number, number]>([0, 1]);
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  const isSwitchingRef = useRef(false);
+  const isVisibleRef = useRef(true);
+  const activeSlotRef = useRef<0 | 1>(0);
+  const slotSegRef = useRef<[number, number]>([0, 1]);
+
+  activeSlotRef.current = activeSlot;
+  slotSegRef.current = slotSegmentIndex;
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setReducedMotion(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  // Pause both videos when hero scrolls out of view
+  useEffect(() => {
+    if (reducedMotion || !containerRef.current) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries[0]?.isIntersecting ?? true;
+        isVisibleRef.current = visible;
+        const activeVideo =
+          activeSlotRef.current === 0 ? videoARef.current : videoBRef.current;
+        if (!activeVideo) return;
+        if (visible) {
+          activeVideo.play().catch(() => {});
+        } else {
+          videoARef.current?.pause();
+          videoBRef.current?.pause();
+        }
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(containerRef.current);
+    return () => observer.disconnect();
+  }, [reducedMotion]);
+
+  // Helper to safely seek a video element to its segment start
+  const seekAndMaybePlay = (
+    video: HTMLVideoElement | null,
+    segIdx: number,
+    shouldPlay: boolean
+  ) => {
+    if (!video) return;
+    const seg = HERO_REEL_SEGMENTS[segIdx];
+    const apply = () => {
+      try {
+        if (Math.abs(video.currentTime - seg.start) > 0.25) {
+          video.currentTime = seg.start;
+        }
+      } catch {
+        // Ignore seek errors before metadata is ready
+      }
+      if (shouldPlay && isVisibleRef.current) {
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+      }
+    };
+
+    if (video.readyState >= 1) {
+      apply();
+    } else {
+      const onMeta = () => {
+        video.removeEventListener('loadedmetadata', onMeta);
+        apply();
+      };
+      video.addEventListener('loadedmetadata', onMeta);
+    }
+  };
+
+  // Initialize slot 0 playing and slot 1 pre-seeked on mount
+  useEffect(() => {
+    if (reducedMotion) return;
+    seekAndMaybePlay(videoARef.current, 0, true);
+    seekAndMaybePlay(videoBRef.current, 1, false);
+  }, [reducedMotion]);
+
+  // Advance to the preloaded standby slot cleanly before text frames appear
+  const advanceReel = () => {
+    if (isSwitchingRef.current) return;
+    isSwitchingRef.current = true;
+
+    const currentSlot = activeSlotRef.current;
+    const nextSlot: 0 | 1 = currentSlot === 0 ? 1 : 0;
+    const nextSegIdx = slotSegRef.current[nextSlot];
+    const upcomingSegIdx = (nextSegIdx + 1) % HERO_REEL_SEGMENTS.length;
+
+    const currentVideo = currentSlot === 0 ? videoARef.current : videoBRef.current;
+    const nextVideo = nextSlot === 0 ? videoARef.current : videoBRef.current;
+
+    seekAndMaybePlay(nextVideo, nextSegIdx, true);
+    setActiveSlot(nextSlot);
+
+    // After the 900ms crossfade completes, pause the previous slot and preload the following clip
+    window.setTimeout(() => {
+      currentVideo?.pause();
+      setSlotSegmentIndex((prev) => {
+        const updated: [number, number] = [prev[0], prev[1]];
+        updated[currentSlot] = upcomingSegIdx;
+        return updated;
+      });
+      // Allow React to update src, then pre-seek the standby slot
+      window.setTimeout(() => {
+        const standby = currentSlot === 0 ? videoARef.current : videoBRef.current;
+        seekAndMaybePlay(standby, upcomingSegIdx, false);
+        isSwitchingRef.current = false;
+      }, 120);
+    }, 950);
+  };
+
+  const handleTimeUpdate = (slot: 0 | 1) => {
+    if (slot !== activeSlotRef.current || isSwitchingRef.current) return;
+    const video = slot === 0 ? videoARef.current : videoBRef.current;
+    if (!video) return;
+    const seg = HERO_REEL_SEGMENTS[slotSegRef.current[slot]];
+
+    // Guard against ever playing before the clean start window
+    if (video.currentTime < seg.start - 0.15) {
+      try {
+        video.currentTime = seg.start;
+      } catch {
+        // ignore
+      }
+      return;
+    }
+
+    if (video.currentTime >= seg.end) {
+      advanceReel();
+    }
+  };
+
+  if (reducedMotion) {
+    return (
+      <ResilientImage
+        src={ASSETS.photos.heroInterior}
+        alt="Sai Mehr home décor boutique interior in Model Town, Jalandhar"
+        loading="eager"
+        className="h-full w-full object-cover"
+        style={{
+          filter: heroLit
+            ? 'brightness(0.72) saturate(1.1) sepia(0.14)'
+            : 'brightness(0.42) saturate(0.86) contrast(1.06)',
+        }}
+      />
+    );
+  }
+
+  const segA = HERO_REEL_SEGMENTS[slotSegmentIndex[0]];
+  const segB = HERO_REEL_SEGMENTS[slotSegmentIndex[1]];
+
+  const filterStyle = heroLit
+    ? 'brightness(0.72) saturate(1.12) sepia(0.14)'
+    : 'brightness(0.45) saturate(0.9) contrast(1.06)';
+
+  return (
+    <div ref={containerRef} className="relative h-full w-full bg-[#171410]">
+      {/* Poster safety backdrop while first clip buffers */}
+      <ResilientImage
+        src={ASSETS.photos.heroInterior}
+        alt=""
+        loading="eager"
+        className="absolute inset-0 h-full w-full object-cover opacity-80"
+        style={{ filter: filterStyle }}
+      />
+
+      <video
+        ref={videoARef}
+        src={segA.src}
+        poster={segA.poster}
+        muted
+        playsInline
+        preload="auto"
+        aria-label={segA.label}
+        onTimeUpdate={() => handleTimeUpdate(0)}
+        onEnded={() => {
+          if (activeSlotRef.current === 0) advanceReel();
+        }}
+        className="absolute inset-0 h-full w-full object-cover transition-[opacity,filter] duration-1000"
+        style={{
+          opacity: activeSlot === 0 ? 1 : 0,
+          filter: filterStyle,
+        }}
+      />
+
+      <video
+        ref={videoBRef}
+        src={segB.src}
+        poster={segB.poster}
+        muted
+        playsInline
+        preload="auto"
+        aria-label={segB.label}
+        onTimeUpdate={() => handleTimeUpdate(1)}
+        onEnded={() => {
+          if (activeSlotRef.current === 1) advanceReel();
+        }}
+        className="absolute inset-0 h-full w-full object-cover transition-[opacity,filter] duration-1000"
+        style={{
+          opacity: activeSlot === 1 ? 1 : 0,
+          filter: filterStyle,
+        }}
+      />
+    </div>
+  );
 }
 
 export function HeroSection({ heroLit, onToggleLit }: HeroSectionProps) {
@@ -86,7 +344,7 @@ export function HeroSection({ heroLit, onToggleLit }: HeroSectionProps) {
       id="hero"
       className="relative flex min-h-[100svh] items-center justify-center overflow-hidden bg-[#171410] text-[#f6eedf]"
     >
-      {/* Background real store video with gentle scroll parallax */}
+      {/* Seamless 4-video clean combination reel (text-free halves of wall-hangings, vases, store-items, and interior-video) */}
       <div
         className="absolute inset-0 overflow-hidden"
         style={{
@@ -94,17 +352,7 @@ export function HeroSection({ heroLit, onToggleLit }: HeroSectionProps) {
           transition: 'transform 1100ms cubic-bezier(0.2, 0.7, 0.2, 1)',
         }}
       >
-        <AutoPlayVideo
-          src={ASSETS.videos.storeTour}
-          poster={ASSETS.photos.heroInterior}
-          ariaLabel="Walkthrough of Sai Mehr home décor store in Model Town, Jalandhar"
-          className="h-full w-full object-cover transition-all duration-1000"
-          style={{
-            filter: heroLit
-              ? 'brightness(0.68) saturate(1.12) sepia(0.14)'
-              : 'brightness(0.36) saturate(0.82) contrast(1.06)',
-          }}
-        />
+        <HeroVideoReel heroLit={heroLit} />
       </div>
 
       {/* Measured warm gradient scrim for WCAG AA contrast across all frames */}
@@ -113,8 +361,8 @@ export function HeroSection({ heroLit, onToggleLit }: HeroSectionProps) {
         className="pointer-events-none absolute inset-0 transition-opacity duration-1000"
         style={{
           background: heroLit
-            ? 'linear-gradient(180deg, rgba(23,20,16,0.56) 0%, rgba(74,25,35,0.28) 46%, rgba(23,20,16,0.82) 100%)'
-            : 'linear-gradient(180deg, rgba(18,12,10,0.72) 0%, rgba(23,20,16,0.48) 50%, rgba(18,12,10,0.88) 100%)',
+            ? 'linear-gradient(180deg, rgba(23,20,16,0.52) 0%, rgba(74,25,35,0.28) 46%, rgba(23,20,16,0.82) 100%)'
+            : 'linear-gradient(180deg, rgba(18,12,10,0.68) 0%, rgba(23,20,16,0.46) 50%, rgba(18,12,10,0.86) 100%)',
         }}
       />
 
@@ -197,7 +445,6 @@ export function HeroSection({ heroLit, onToggleLit }: HeroSectionProps) {
             transition: pullOffset === 0 ? 'transform 380ms cubic-bezier(0.2, 0.8, 0.2, 1)' : 'none',
           }}
         >
-          {/* Minimal SVG brass chain & finial */}
           <svg
             width="28"
             height="108"

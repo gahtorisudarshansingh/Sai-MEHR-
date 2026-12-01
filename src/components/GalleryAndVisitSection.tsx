@@ -489,7 +489,7 @@ export function GalleryAndVisitSection() {
               <p className="text-lg font-medium uppercase tracking-[0.3em] text-[#f6eedf]">
                 SAI MEHR
               </p>
-              <p className="mt-1 text-xs uppercase tracking-[0.2em] text-[#d6b98c]">
+              <p className="font-calligraphy mt-1 text-2xl leading-none text-[#d6b98c]">
                 by {STORE_INFO.founder}
               </p>
               <p className="font-serif-display mt-5 text-2xl italic text-[#ffcf7a]">

@@ -105,13 +105,22 @@ export function Navbar({ activeSection, scrolled, scrollProgress }: NavbarProps)
             : 'border-b border-transparent bg-[#171410]/45 text-[#f6eedf] backdrop-blur-sm'
         }`}
       >
-        <div className="gutter-container flex h-16 items-center justify-between gap-8">
-          {/* Zone 1: Single-line wordmark */}
+        <div className="gutter-container flex h-[68px] items-center justify-between gap-8">
+          {/* Zone 1: Brand wordmark + calligraphy founder signature */}
           <a
             href="#hero"
-            className="shrink-0 whitespace-nowrap text-sm font-medium uppercase tracking-[0.28em] transition-opacity hover:opacity-80 sm:text-[15px]"
+            className="group flex shrink-0 flex-col leading-none transition-opacity hover:opacity-85"
           >
-            SAI MEHR
+            <span className="whitespace-nowrap text-sm font-medium uppercase tracking-[0.28em] sm:text-[15px]">
+              SAI MEHR
+            </span>
+            <span
+              className={`font-calligraphy mt-0.5 whitespace-nowrap text-[17px] leading-none tracking-[0.02em] transition-colors sm:text-[19px] ${
+                scrolled ? 'text-[#7a5d32]' : 'text-[#d6b98c]'
+              }`}
+            >
+              by Deepika Oberai Sehgal
+            </span>
           </a>
 
           {/* Zone 2: 5 clean text nav links */}
@@ -199,9 +208,14 @@ export function Navbar({ activeSection, scrolled, scrollProgress }: NavbarProps)
           className="fixed inset-0 z-[80] flex flex-col justify-between bg-[#171410] px-6 py-6 text-[#f6eedf]"
         >
           <div className="flex items-center justify-between border-b border-[#b08d57]/35 pb-5">
-            <span className="text-sm font-medium uppercase tracking-[0.28em]">
-              SAI MEHR
-            </span>
+            <div className="flex flex-col leading-none">
+              <span className="text-sm font-medium uppercase tracking-[0.28em]">
+                SAI MEHR
+              </span>
+              <span className="font-calligraphy mt-0.5 text-lg text-[#d6b98c]">
+                by Deepika Oberai Sehgal
+              </span>
+            </div>
             <button
               ref={closeButtonRef}
               type="button"
