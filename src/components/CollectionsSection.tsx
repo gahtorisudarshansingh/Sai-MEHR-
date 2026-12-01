@@ -46,74 +46,108 @@ export function CollectionsSection() {
         </div>
       </div>
 
-      {/* 5. Brand Statement (Cream Editorial Asymmetric 5/7 Split) */}
+      {/* 5. Brand Statement (Cream Editorial Diptych + Asymmetric Statement) */}
       <section className="relative bg-[var(--surface-editorial)] text-[#171410] section-rhythm">
         <div className="paper-grain absolute inset-0" aria-hidden="true" />
-        <div className="gutter-container relative grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-10">
-          {/* Left 5 columns: label, vertical brass line, tactile detail image */}
-          <div className="reveal-item flex flex-col justify-between gap-8 lg:col-span-5">
-            <div>
-              <p className="text-[11px] font-medium uppercase tracking-[0.24em] text-[#7a5d32]">
-                The Sai Mehr Edit
-              </p>
-              <div
-                aria-hidden="true"
-                className="mt-5 h-16 w-[1px] bg-[#b08d57]/70"
-              />
-            </div>
+        <div className="gutter-container relative space-y-12 lg:space-y-16">
+          {/* Top label row */}
+          <div className="reveal-item flex items-center justify-between gap-4 border-b border-[#b08d57]/35 pb-4">
+            <p className="text-[11px] font-medium uppercase tracking-[0.24em] text-[#7a5d32]">
+              The Sai Mehr Edit
+            </p>
+            <span className="text-[11px] tracking-[0.16em] text-[#171410]/65">
+              Model Town, Jalandhar
+            </span>
+          </div>
 
-            <figure className="max-w-sm border border-[#b08d57]/40 bg-[var(--surface-editorial-alt)] p-2">
-              <div className="aspect-[4/3] overflow-hidden">
+          {/* Full-width 5/7 editorial diptych — zero dead space on the right */}
+          <div className="reveal-item grid grid-cols-1 items-stretch gap-6 md:grid-cols-12">
+            <figure className="flex flex-col border border-[#b08d57]/40 bg-[var(--surface-editorial-alt)] p-2.5 md:col-span-5">
+              <div className="aspect-[4/3] w-full flex-1 overflow-hidden md:aspect-auto md:min-h-[340px]">
                 <ResilientImage
                   src={ASSETS.photos.glassBirdsShelf}
                   alt="Hand-blown amber and cobalt glass birds beside crystal candlesticks and gilt mirrors on Sai Mehr olive-green shelving"
                   className="h-full w-full object-cover transition-transform duration-700 hover:scale-[1.03]"
                 />
               </div>
-              <figcaption className="mt-2.5 flex items-center justify-between px-1 pb-1 text-[11px] tracking-[0.12em] text-[#171410]/70">
+              <figcaption className="mt-2.5 flex items-center justify-between px-1 pb-0.5 text-[11px] tracking-[0.12em] text-[#171410]/70">
                 <span>Olive shelves · Glass &amp; gilt</span>
                 <span className="tabular-nums text-[#7a5d32]">Model Town</span>
               </figcaption>
             </figure>
+
+            <figure className="flex flex-col border border-[#b08d57]/40 bg-[var(--surface-editorial-alt)] p-2.5 md:col-span-7">
+              <div className="aspect-[16/10] w-full flex-1 overflow-hidden md:aspect-auto md:min-h-[340px]">
+                <ResilientImage
+                  src={ASSETS.photos.greenShelfElevation}
+                  alt="Wide view of Sai Mehr olive-green brass-rod cabinetry displaying ornate gold frames, ribbed porcelain jars, glass hurricanes, cushions, red vintage trunks, and crimson roses"
+                  className="h-full w-full object-cover transition-transform duration-700 hover:scale-[1.02]"
+                />
+              </div>
+              <figcaption className="mt-2.5 flex items-center justify-between px-1 pb-0.5 text-[11px] tracking-[0.12em] text-[#171410]/70">
+                <span>The Candlelit Cabinet · Brass-trimmed olive cabinetry</span>
+                <span className="tabular-nums text-[#7a5d32]">Sai Mehr</span>
+              </figcaption>
+            </figure>
           </div>
 
-          {/* Right 7 columns: oversized serif statement + supporting prose */}
-          <div className="reveal-item flex flex-col justify-center lg:col-span-7 lg:border-l lg:border-[#b08d57]/35 lg:pl-12">
-            <h2
-              className="font-serif-display font-medium text-[#171410]"
-              style={{
-                fontSize: 'clamp(34px, 4.6vw, 62px)',
-                lineHeight: 1.03,
-              }}
-            >
-              A home is assembled, not decorated —{' '}
-              <span className="italic text-[#5b1f2a]">
-                one found object at a time.
-              </span>
-            </h2>
-
-            <p className="mt-7 max-w-[60ch] text-base leading-[1.75] text-[#171410]/80 sm:text-[17px]">
-              {STORE_INFO.brandName} is a curated home décor and gifting store in
-              Model Town, Jalandhar. Across olive-green cabinetry and warm brass
-              lighting, we bring together artificial florals, candlelight, table
-              lamps, brass statues, blue pottery, cushions, and gifts with meaning
-              — pieces chosen for warmth, craft, and character.
-            </p>
-
-            <div className="mt-8 flex flex-wrap items-center gap-8 border-t border-[#b08d57]/35 pt-6">
-              <a
-                href="#story"
-                className="group inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#171410] transition-colors hover:text-[#5b1f2a]"
-              >
-                <span>Read our 24-year story</span>
-                <ArrowRight
-                  className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1"
+          {/* Asymmetric editorial statement below */}
+          <div className="reveal-item grid grid-cols-1 gap-8 pt-2 lg:grid-cols-12 lg:gap-12">
+            <div className="flex flex-col justify-between lg:col-span-4">
+              <div>
+                <div
                   aria-hidden="true"
+                  className="h-12 w-[1px] bg-[#b08d57]/70"
                 />
-              </a>
-              <span className="text-xs text-[#171410]/65">
-                Curated personally by {STORE_INFO.founder}
-              </span>
+                <p className="mt-4 text-xs uppercase tracking-[0.2em] text-[#7a5d32]">
+                  24 Years of Curating Homes
+                </p>
+                <p className="mt-2 text-sm leading-relaxed text-[#171410]/72">
+                  Curated personally by {STORE_INFO.founder} in Model Town, Jalandhar.
+                </p>
+              </div>
+            </div>
+
+            <div className="lg:col-span-8 lg:border-l lg:border-[#b08d57]/35 lg:pl-12">
+              <h2
+                className="font-serif-display font-medium text-[#171410]"
+                style={{
+                  fontSize: 'clamp(34px, 4.6vw, 62px)',
+                  lineHeight: 1.03,
+                }}
+              >
+                A home is assembled, not decorated —{' '}
+                <span className="italic text-[#5b1f2a]">
+                  one found object at a time.
+                </span>
+              </h2>
+
+              <p className="mt-6 max-w-[62ch] text-base leading-[1.75] text-[#171410]/80 sm:text-[17px]">
+                {STORE_INFO.brandName} is a curated home décor and gifting store in
+                Model Town, Jalandhar. Across olive-green cabinetry and warm brass
+                lighting, we bring together artificial florals, candlelight, table
+                lamps, brass statues, blue pottery, cushions, and gifts with meaning
+                — pieces chosen for warmth, craft, and character.
+              </p>
+
+              <div className="mt-8 flex flex-wrap items-center gap-8 border-t border-[#b08d57]/35 pt-6">
+                <a
+                  href="#story"
+                  className="group inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#171410] transition-colors hover:text-[#5b1f2a]"
+                >
+                  <span>Read our 24-year story</span>
+                  <ArrowRight
+                    className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1"
+                    aria-hidden="true"
+                  />
+                </a>
+                <a
+                  href="#light-studio"
+                  className="text-xs font-medium uppercase tracking-[0.16em] text-[#7a5d32] transition-colors hover:text-[#171410]"
+                >
+                  Inspect the shelf
+                </a>
+              </div>
             </div>
           </div>
         </div>
